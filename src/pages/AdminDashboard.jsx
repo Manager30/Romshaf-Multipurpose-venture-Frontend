@@ -113,66 +113,67 @@ export default function AdminDashboard() {
     }
   };
 
-  const loadTransactions = async () => {
-    try {
-      setLoading(true);
-      const token = localStorage.getItem('token');
+const loadTransactions = async () => {
+  try {
+    setLoading(true);
+    const token = localStorage.getItem('token');
 
-      if (!token) {
-        console.error("No authorization token found in storage");
-        showToast("Session expired. Please login again.", "error");
-        return;
-      }
-
-      const config = {
-        headers: { Authorization: `Bearer ${token}` },
-      };
-
-      const response = await axios.get('http://localhost:5000/api/orders/admin/all', config);
-      const txs = response.data?.data || response.data?.transactions || response.data || [];
-      
-      setTransactions(txs);
-
-      const paid = txs.filter(t => {
-        const status = (t.paymentStatus || t.status || '').toLowerCase();
-        return ['paid', 'success', 'successful', 'completed'].includes(status);
-      });
-
-      const pending = txs.filter(t => {
-        const status = (t.paymentStatus || t.status || '').toLowerCase();
-        return status === 'pending';
-      });
-
-      const totalCount = txs.length;
-      const successRate = totalCount > 0 ? Math.round((paid.length / totalCount) * 100) : 0;
-
-      setTransactionStats({
-        total: totalCount,
-        paidCount: paid.length,
-        pendingCount: pending.length,
-        successRate: successRate,
-        totalRevenue: paid.reduce((sum, t) => sum + (Number(t.totalAmount) || 0), 0),
-        pendingRevenue: pending.reduce((sum, t) => sum + (Number(t.totalAmount) || 0), 0)
-      });
-
-    } catch (error) {
-      const errorMsg = error.response?.data?.message || "Treasury data failed to sync";
-      console.error('Treasury Sync Error:', error);
-      
-      if (error.response?.status === 403) {
-        showToast("Access Denied: Admin privileges required", "error");
-      } else {
-        showToast(errorMsg, "error");
-      }
-
-      setTransactionStats({ 
-        total: 0, paidCount: 0, pendingCount: 0, successRate: 0, totalRevenue: 0, pendingRevenue: 0 
-      });
-    } finally {
-      setLoading(false);
+    if (!token) {
+      console.error("No authorization token found in storage");
+      showToast("Session expired. Please login again.", "error");
+      return;
     }
-  };
 
+    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
+    const config = {
+      headers: { Authorization: `Bearer ${token}` },
+    };
+
+    const response = await axios.get(`${API_URL}/api/orders/admin/all`, config);
+    const txs = response.data?.data || response.data?.transactions || response.data || [];
+    
+    setTransactions(txs);
+
+    const paid = txs.filter(t => {
+      const status = (t.paymentStatus || t.status || '').toLowerCase();
+      return ['paid', 'success', 'successful', 'completed'].includes(status);
+    });
+
+    const pending = txs.filter(t => {
+      const status = (t.paymentStatus || t.status || '').toLowerCase();
+      return status === 'pending';
+    });
+
+    const totalCount = txs.length;
+    const successRate = totalCount > 0 ? Math.round((paid.length / totalCount) * 100) : 0;
+
+    setTransactionStats({
+      total: totalCount,
+      paidCount: paid.length,
+      pendingCount: pending.length,
+      successRate: successRate,
+      totalRevenue: paid.reduce((sum, t) => sum + (Number(t.totalAmount) || 0), 0),
+      pendingRevenue: pending.reduce((sum, t) => sum + (Number(t.totalAmount) || 0), 0)
+    });
+
+  } catch (error) {
+    const errorMsg = error.response?.data?.message || "Treasury data failed to sync";
+    console.error('Treasury Sync Error:', error);
+    
+    if (error.response?.status === 403) {
+      showToast("Access Denied: Admin privileges required", "error");
+    } else {
+      showToast(errorMsg, "error");
+    }
+
+    setTransactionStats({ 
+      total: 0, paidCount: 0, pendingCount: 0, successRate: 0, totalRevenue: 0, pendingRevenue: 0 
+    });
+  } finally {
+    setLoading(false);
+  }
+};
   useEffect(() => {
     loadDashboard();
   }, []);
