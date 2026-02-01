@@ -1,28 +1,30 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { ShoppingCart, Star, Search, X, CheckCircle2, Loader2 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
-import axios from 'axios'; // Ensure axios is installed
+import axios from 'axios';
 
-const categories = ['All', 'Wines', 'Spirits', 'Provisions', 'Drinks'];
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
+const categories = ['All', 'Wines', 'Spirits', 'Provisions', 'Drinks', 'Beer', 'Medicine'];
 
 export default function ProductGallery() {
-  const [products, setProducts] = useState([]); // Now dynamic
+  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [showToast, setShowToast] = useState(false);
   const [lastAdded, setLastAdded] = useState('');
   const { addToCart } = useCart();
-  // --- FETCH PRODUCTS FROM BACKEND ---
+
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         setLoading(true);
-        // Change this URL to your actual backend URL
-        const response = await axios.get('http://localhost:5000/api/products'); 
-        setProducts(response.data);
+        const response = await axios.get(`${API_URL}/api/products`);
+        setProducts(response.data || []);
       } catch (error) {
         console.error("Failed to fetch products:", error);
+        setProducts([]);
       } finally {
         setLoading(false);
       }
@@ -65,7 +67,6 @@ export default function ProductGallery() {
 
   return (
     <div className="bg-[#050505] py-24 px-6 relative min-h-screen">
-      {/* --- TOAST NOTIFICATION --- */}
       <div className={`fixed top-10 right-10 z-[100] transform transition-all duration-500 ${showToast ? 'translate-x-0 opacity-100' : 'translate-x-20 opacity-0 pointer-events-none'}`}>
         <div className="bg-amber-500 text-black px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 font-black border border-white/20">
           <CheckCircle2 size={20} />
@@ -74,7 +75,6 @@ export default function ProductGallery() {
       </div>
 
       <div className="max-w-7xl mx-auto">
-        {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-20 gap-8">
           <div>
             <h2 className="text-amber-500 text-[10px] font-black uppercase tracking-[0.5em] mb-4">The Archive</h2>
@@ -100,7 +100,6 @@ export default function ProductGallery() {
           </div>
         </div>
 
-        {/* Filter Navigation */}
         <div className="flex flex-wrap gap-3 mb-16 border-b border-white/5 pb-8">
           {categories.map(category => (
             <button
@@ -117,14 +116,13 @@ export default function ProductGallery() {
           ))}
         </div>
 
-        {/* Grid Results */}
         {filteredProducts.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8">
             {filteredProducts.map(product => (
-              <div key={product._id} className="group relative"> {/* Changed id to _id */}
+              <div key={product._id} className="group relative">
                 <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-zinc-900 mb-4 border border-white/5 transition-all duration-700 group-hover:border-amber-500/30">
                   <img
-                    src={product.image}
+                    src={product.image || 'https://via.placeholder.com/400x600?text=No+Image'}
                     alt={product.name}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 grayscale-[0.25] group-hover:grayscale-0"
                   />

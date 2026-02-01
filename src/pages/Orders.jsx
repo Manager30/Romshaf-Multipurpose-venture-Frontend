@@ -8,6 +8,8 @@ import {
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 const Orders = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -88,7 +90,7 @@ const Orders = () => {
     const fetchOrders = async () => {
       try {
         const token = localStorage.getItem('token');
-        const response = await axios.get('http://localhost:5000/api/payment/history', {
+        const response = await axios.get(`${API_URL}/api/payment/history`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         
@@ -115,7 +117,7 @@ const Orders = () => {
     if (!contactMessage.trim()) return;
     setIsSending(true);
     try {
-      await axios.post('http://localhost:5000/api/contact/submit', {
+      await axios.post(`${API_URL}/api/contact/submit`, {
         name: order.customerName || "Valued Client",
         email: "system-generated@romshaf.com", 
         subject: `Order Inquiry: #${order._id?.slice(-8)}`,
