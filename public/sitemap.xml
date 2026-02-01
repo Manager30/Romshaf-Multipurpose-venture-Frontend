@@ -2,23 +2,38 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://romshaf.com/</loc>
-    <lastmod>2026-01-28</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://romshaf.com/shop</loc>
-    <lastmod>2026-01-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://romshaf.com/about</loc>
-    <lastmod>2026-01-28</lastmod>
     <priority>0.5</priority>
   </url>
-
   <url>
-    <loc>https://romshaf.com/product/celestial-artifact-01</loc>
-    <lastmod>2026-01-28</lastmod>
+    <loc>https://romshaf.com/product/697f15a249b629ee5d1965bc</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://romshaf.com/product/697a19c389daadc4a24707a4</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://romshaf.com/product/6978f40ba0a2c971bb2bf4ad</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://romshaf.com/product/6978ea25c3ad218d7ac6e5cc</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://romshaf.com/product/6978bfa949ed310283e7f3d3</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://romshaf.com/product/6978bb65881fe91dceb5b3e5</loc>
     <priority>0.7</priority>
   </url>
 </urlset>

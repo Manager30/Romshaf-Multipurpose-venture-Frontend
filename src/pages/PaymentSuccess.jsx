@@ -82,7 +82,7 @@ const PaymentSuccess = () => {
           <div className="absolute inset-0 blur-xl bg-amber-500/20 animate-pulse" />
         </div>
         <p className="mt-8 text-xl font-black uppercase tracking-[0.3em] animate-pulse">
-          Securing your manifest...
+          Securing your manifest....
         </p>
         <p className="mt-2 text-zinc-500 text-[10px] uppercase tracking-widest italic text-center px-4">
           Writing transaction to sanctuary stars
