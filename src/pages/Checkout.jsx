@@ -5,6 +5,8 @@ import { useAuth } from '../context/AuthContext';
 import { ShieldCheck, ArrowLeft, CreditCard, Truck, Lock } from 'lucide-react';
 import axios from 'axios';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 export default function Checkout() {
   const navigate = useNavigate();
   const { cart, cartTotal, clearCart } = useCart();
@@ -27,7 +29,7 @@ export default function Checkout() {
     }
   }, [user]);
 
-  const tax = cartTotal * 0.02; 
+  const tax = Math.round(cartTotal * 0.02); 
   const shipping = 500; 
   const grandTotal = cartTotal + tax + shipping;
 
@@ -68,7 +70,7 @@ export default function Checkout() {
 
       console.log('Creating order...', orderPayload);
 
-      const orderResponse = await axios.post('/api/orders/create', orderPayload, {
+      const orderResponse = await axios.post(`${API_URL}/api/orders/create`, orderPayload, {
         headers: { Authorization: `Bearer ${token}` }
       });
 
@@ -83,7 +85,7 @@ export default function Checkout() {
 
       console.log('Initializing payment...', paymentPayload);
 
-      const paymentResponse = await axios.post('/api/payment/initialize', paymentPayload, {
+      const paymentResponse = await axios.post(`${API_URL}/api/payment/initialize`, paymentPayload, {
         headers: { Authorization: `Bearer ${token}` }
       });
 
@@ -137,8 +139,8 @@ export default function Checkout() {
                   <h2 className="text-2xl font-bold tracking-tight uppercase text-zinc-100">Contact Info</h2>
                 </div>
                 <div className="grid grid-cols-1 gap-6">
-                  <input required type="email" name="email" value={formData.email} placeholder="Email Address" className="w-full bg-zinc-900/50 border border-white/10 rounded-xl p-5 focus:outline-none focus:border-amber-500 transition-all" onChange={handleInputChange} />
-                  <input required type="tel" name="phone" value={formData.phone} placeholder="Phone Number" className="w-full bg-zinc-900/50 border border-white/10 rounded-xl p-5 focus:outline-none focus:border-amber-500 transition-all" onChange={handleInputChange} />
+                  <input required type="email" name="email" value={formData.email} placeholder="Email Address" className="w-full bg-zinc-900/50 border border-white/10 rounded-xl p-5 focus:outline-none focus:border-amber-500 transition-all text-white" onChange={handleInputChange} />
+                  <input required type="tel" name="phone" value={formData.phone} placeholder="Phone Number" className="w-full bg-zinc-900/50 border border-white/10 rounded-xl p-5 focus:outline-none focus:border-amber-500 transition-all text-white" onChange={handleInputChange} />
                 </div>
               </section>
 
@@ -148,10 +150,10 @@ export default function Checkout() {
                   <h2 className="text-2xl font-bold tracking-tight uppercase text-zinc-100">Delivery Address</h2>
                 </div>
                 <div className="grid grid-cols-2 gap-6">
-                  <input required name="firstName" value={formData.firstName} placeholder="First Name" className="bg-zinc-900/50 border border-white/10 rounded-xl p-5 focus:outline-none focus:border-amber-500 transition-all" onChange={handleInputChange} />
-                  <input required name="lastName" value={formData.lastName} placeholder="Last Name" className="bg-zinc-900/50 border border-white/10 rounded-xl p-5 focus:outline-none focus:border-amber-500 transition-all" onChange={handleInputChange} />
-                  <input required name="address" value={formData.address} placeholder="Street Address" className="col-span-2 bg-zinc-900/50 border border-white/10 rounded-xl p-5 focus:outline-none focus:border-amber-500 transition-all" onChange={handleInputChange} />
-                  <input required name="city" value={formData.city} placeholder="City / State" className="col-span-2 bg-zinc-900/50 border border-white/10 rounded-xl p-5 focus:outline-none focus:border-amber-500 transition-all" onChange={handleInputChange} />
+                  <input required name="firstName" value={formData.firstName} placeholder="First Name" className="bg-zinc-900/50 border border-white/10 rounded-xl p-5 focus:outline-none focus:border-amber-500 transition-all text-white" onChange={handleInputChange} />
+                  <input required name="lastName" value={formData.lastName} placeholder="Last Name" className="bg-zinc-900/50 border border-white/10 rounded-xl p-5 focus:outline-none focus:border-amber-500 transition-all text-white" onChange={handleInputChange} />
+                  <input required name="address" value={formData.address} placeholder="Street Address" className="col-span-2 bg-zinc-900/50 border border-white/10 rounded-xl p-5 focus:outline-none focus:border-amber-500 transition-all text-white" onChange={handleInputChange} />
+                  <input required name="city" value={formData.city} placeholder="City / State" className="col-span-2 bg-zinc-900/50 border border-white/10 rounded-xl p-5 focus:outline-none focus:border-amber-500 transition-all text-white" onChange={handleInputChange} />
                 </div>
               </section>
 
