@@ -4,6 +4,8 @@ import { CheckCircle, Package, ArrowRight, Download, AlertCircle, Loader2 } from
 import axios from 'axios';
 import confetti from 'canvas-confetti';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 const PaymentSuccess = () => {
   const [searchParams] = useSearchParams();
   const [verifying, setVerifying] = useState(true);
@@ -44,6 +46,7 @@ const PaymentSuccess = () => {
   useEffect(() => {
     const verifyPayment = async () => {
       if (!reference) {
+        console.error('❌ No payment reference found in URL');
         setStatus('error');
         setVerifying(false);
         return;
@@ -51,20 +54,40 @@ const PaymentSuccess = () => {
 
       try {
         const token = localStorage.getItem('token');
+        
+        if (!token) {
+          console.error('❌ No auth token found');
+          setStatus('error');
+          setVerifying(false);
+          return;
+        }
+
+        console.log('🔍 Verifying payment with reference:', reference);
+        console.log('📡 API URL:', API_URL);
+
         const response = await axios.get(
-          `/api/payment/verify/${reference}`,
-          { headers: { Authorization: `Bearer ${token}` } }
+          `${API_URL}/api/payment/verify/${reference}`,
+          { 
+            headers: { 
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            } 
+          }
         );
+
+        console.log('✅ Verification response:', response.data);
 
         if (response.data.success || response.data.status === 'success') {
           setStatus('success');
-          localStorage.removeItem('cart'); 
+          localStorage.removeItem('cart');
           fireConfetti(); 
         } else {
+          console.error('❌ Verification failed:', response.data);
           setStatus('error');
         }
       } catch (err) {
-        console.error("Verification failed", err);
+        console.error('❌ Verification error:', err);
+        console.error('❌ Error response:', err.response?.data);
         setStatus('error');
       } finally {
         setTimeout(() => setVerifying(false), 1500);
@@ -82,7 +105,7 @@ const PaymentSuccess = () => {
           <div className="absolute inset-0 blur-xl bg-amber-500/20 animate-pulse" />
         </div>
         <p className="mt-8 text-xl font-black uppercase tracking-[0.3em] animate-pulse">
-          Securing your manifest....
+          Securing your manifest...
         </p>
         <p className="mt-2 text-zinc-500 text-[10px] uppercase tracking-widest italic text-center px-4">
           Writing transaction to sanctuary stars
@@ -159,9 +182,20 @@ const PaymentSuccess = () => {
                 Please contact support with your reference: <br />
                 <span className="text-white font-mono mt-2 block tracking-tighter">{reference || 'No Reference Found'}</span>
               </p>
-              <Link to="/checkout" className="inline-flex items-center gap-2 text-amber-500 font-black text-[10px] uppercase tracking-[0.3em] hover:text-white transition-colors">
-                Retry Checkout <ArrowRight className="w-4 h-4" />
-              </Link>
+              <div className="mt-8 p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl">
+                <p className="text-amber-400 text-xs font-bold uppercase tracking-widest mb-2">Payment Likely Successful</p>
+                <p className="text-zinc-400 text-xs">
+                  Your payment was processed by Paystack. Check your orders page or contact support.
+                </p>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-4 mt-8">
+                <Link to="/orders" className="w-full py-4 bg-white text-black text-[10px] font-black uppercase tracking-[0.2em] rounded-full flex items-center justify-center gap-2 hover:bg-amber-500 transition-colors">
+                  View My Orders <Package className="w-4 h-4" />
+                </Link>
+                <Link to="/checkout" className="w-full py-4 bg-transparent border border-white/10 text-white text-[10px] font-black uppercase tracking-[0.2em] rounded-full flex items-center justify-center gap-2 hover:bg-white/5 transition-all">
+                  Retry Checkout <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
             </div>
           </>
         )}
