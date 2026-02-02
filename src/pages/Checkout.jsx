@@ -68,7 +68,8 @@ export default function Checkout() {
         paymentStatus: 'pending'
       };
 
-      console.log('Creating order...', orderPayload);
+      console.log('🛒 Creating order...', orderPayload);
+      console.log('📡 API URL:', API_URL);
 
       const orderResponse = await axios.post(`${API_URL}/api/orders/create`, orderPayload, {
         headers: { Authorization: `Bearer ${token}` }
@@ -83,22 +84,29 @@ export default function Checkout() {
         orderId: orderId
       };
 
-      console.log('Initializing payment...', paymentPayload);
+      console.log('💳 Initializing payment...', paymentPayload);
 
       const paymentResponse = await axios.post(`${API_URL}/api/payment/initialize`, paymentPayload, {
         headers: { Authorization: `Bearer ${token}` }
       });
 
+      console.log('💰 Payment response:', paymentResponse.data);
+
       if (paymentResponse.data.status === 'success' && paymentResponse.data.data.authorization_url) {
-        console.log('✅ Payment initialized successfully!');
+        console.log('✅ Redirecting to Paystack...');
+        console.log('🔗 Payment URL:', paymentResponse.data.data.authorization_url);
+        
         clearCart(); 
+        
+        // Force redirect
         window.location.href = paymentResponse.data.data.authorization_url;
       } else {
         throw new Error("Payment initialization failed");
       }
 
     } catch (err) {
-      console.error('❌ Checkout Error:', err.response?.data || err.message);
+      console.error('❌ Checkout Error:', err);
+      console.error('❌ Error response:', err.response?.data);
       setError(err.response?.data?.message || 'Transaction failed. Please try again.');
       setLoading(false);
     }
