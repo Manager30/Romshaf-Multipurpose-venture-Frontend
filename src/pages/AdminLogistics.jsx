@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { 
   ArrowLeft, Send, Trash2, Loader2, Package, AlertCircle, 
@@ -10,6 +10,7 @@ import {
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 export default function AdminLogistics() {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('logistics');
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -126,15 +127,15 @@ export default function AdminLogistics() {
       <div className="max-w-6xl mx-auto">
         
         <div className="flex justify-between items-center mb-12">
-          <Link 
-            to="/admin-dashboard" 
-            className="inline-flex items-center gap-2 text-slate-500 hover:text-amber-500 transition-colors group"
+          <button
+            onClick={() => navigate('/admin')}
+            className="inline-flex items-center gap-2 text-slate-500 hover:text-amber-500 transition-colors group cursor-pointer"
           >
             <div className="p-2 rounded-full bg-white/5 group-hover:bg-amber-500/10 transition-colors">
               <ArrowLeft size={18} />
             </div>
             <span className="uppercase text-[10px] font-black tracking-[0.2em]">Return to Dashboard</span>
-          </Link>
+          </button>
           
           <div className="flex bg-white/5 p-1 rounded-2xl border border-white/5">
             <button 
