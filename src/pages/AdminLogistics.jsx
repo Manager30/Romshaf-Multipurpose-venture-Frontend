@@ -127,15 +127,15 @@ export default function AdminLogistics() {
       <div className="max-w-6xl mx-auto">
         
         <div className="flex justify-between items-center mb-12">
-          <button
-            onClick={() => navigate('/admin')}
-            className="inline-flex items-center gap-2 text-slate-500 hover:text-amber-500 transition-colors group cursor-pointer"
-          >
-            <div className="p-2 rounded-full bg-white/5 group-hover:bg-amber-500/10 transition-colors">
-              <ArrowLeft size={18} />
-            </div>
-            <span className="uppercase text-[10px] font-black tracking-[0.2em]">Return to Dashboard</span>
-          </button>
+         <button
+  onClick={() => navigate('/admin')}
+  className="inline-flex items-center gap-2 text-slate-500 hover:text-amber-500 transition-colors group cursor-pointer"
+>
+  <div className="p-2 rounded-full bg-white/5 group-hover:bg-amber-500/10 transition-colors">
+    <ArrowLeft size={18} />
+  </div>
+  <span className="uppercase text-[10px] font-black tracking-[0.2em]">Return to Dashboard</span>
+</button>
           
           <div className="flex bg-white/5 p-1 rounded-2xl border border-white/5">
             <button 
