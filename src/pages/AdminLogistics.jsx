@@ -1,252 +1,219 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { Link } from 'react-router-dom';
-import { 
-  Mail, Package, Trash2, ExternalLink, 
-  CheckCircle, Clock, Loader2, ArrowLeft, Truck, MessageSquare, ShieldAlert, Send
-} from 'lucide-react';
+import { ArrowLeft, Send, Trash2, Loader2, Package, AlertCircle } from 'lucide-react';
 
-const AdminLogistics = () => {
-  const [messages, setMessages] = useState([]);
-  const [loading, setLoading] = useState(true);
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
+export default function AdminLogistics() {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('logistics');
-  const [replyingTo, setReplyingTo] = useState(null);
-  const [replyText, setReplyText] = useState('');
+  const [logistics, setLogistics] = useState([]);
+  const [whispers, setWhispers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [newMessage, setNewMessage] = useState('');
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
-    fetchMessages();
+    loadMessages();
   }, []);
 
-  const fetchMessages = async () => {
+  const loadMessages = async () => {
     try {
+      setLoading(true);
       const token = localStorage.getItem('token');
-      const res = await axios.get('http://localhost:5000/api/contact/all', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setMessages(res.data.data || []);
-    } catch (err) {
-      console.error("Failed to load logs", err);
+
+      const [logisticsRes, whispersRes] = await Promise.all([
+        axios.get(`${API_URL}/api/logistics/all`, {
+          headers: { Authorization: `Bearer ${token}` }
+        }).catch(() => ({ data: { messages: [] } })),
+        axios.get(`${API_URL}/api/contact/all`, {
+          headers: { Authorization: `Bearer ${token}` }
+        }).catch(() => ({ data: { messages: [] } }))
+      ]);
+
+      setLogistics(logisticsRes.data.messages || []);
+      
+      const allWhispers = whispersRes.data.messages || [];
+      setWhispers(allWhispers.filter(m => m.category !== 'logistics'));
+      
+    } catch (error) {
+      console.error('Load messages error:', error);
     } finally {
       setLoading(false);
     }
   };
 
-  const deleteInquiry = async (id) => {
-    if (!window.confirm("Archive this transmission permanently?")) return;
-    try {
-      const token = localStorage.getItem('token');
-      await axios.delete(`http://localhost:5000/api/contact/${id}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setMessages(messages.filter(m => m._id !== id));
-    } catch (err) {
-      alert("Archive failed.");
-    }
-  };
-
-  const handleReply = async (id) => {
-    if (!replyText.trim()) {
-      alert("Please enter a reply message");
-      return;
-    }
-
+  const handleSendMessage = async () => {
+    if (!newMessage.trim()) return;
+    
     setSending(true);
     try {
       const token = localStorage.getItem('token');
-      await axios.post(
-        `http://localhost:5000/api/contact/${id}/reply`,
-        { replyMessage: replyText },
-        { headers: { Authorization: `Bearer ${token}` }}
+      await axios.post(`${API_URL}/api/logistics/create`, 
+        { text: newMessage, refId: 'ADMIN-BROADCAST' },
+        { headers: { Authorization: `Bearer ${token}` } }
       );
       
-      setMessages(messages.map(m => 
-        m._id === id ? { ...m, status: 'replied', replyMessage: replyText } : m
-      ));
-      
-      setReplyingTo(null);
-      setReplyText('');
-      alert("✅ Reply sent successfully!");
-      
-    } catch (err) {
-      console.error("Reply failed:", err);
-      alert("❌ Failed to send reply: " + (err.response?.data?.message || err.message));
+      setNewMessage('');
+      loadMessages();
+    } catch (error) {
+      console.error('Send error:', error);
+      alert('Failed to send message');
     } finally {
       setSending(false);
     }
   };
 
-  const filteredMessages = messages.filter(m => m.category === activeTab);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#050505] flex flex-col items-center justify-center gap-4">
-        <Loader2 className="animate-spin text-amber-500" size={40} />
-        <p className="text-amber-500 font-black uppercase tracking-[0.3em] text-xs">Syncing Command Center...</p>
-      </div>
-    );
-  }
+  const handleDelete = async (id) => {
+    if (!window.confirm('Delete this message?')) return;
+    
+    try {
+      const token = localStorage.getItem('token');
+      await axios.delete(`${API_URL}/api/logistics/${id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      loadMessages();
+    } catch (error) {
+      console.error('Delete error:', error);
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white p-6 md:p-12">
+    <div className="min-h-screen bg-gradient-to-br from-[#050505] via-[#0a0a0a] to-[#050505] text-white p-6">
       <div className="max-w-6xl mx-auto">
         
-        <div className="flex justify-between items-center mb-12">
-          <Link to="/admin/dashboard" className="inline-flex items-center gap-2 text-slate-500 hover:text-amber-500 transition-colors group">
-            <div className="p-2 rounded-full bg-white/5 group-hover:bg-amber-500/10 transition-colors">
-              <ArrowLeft size={18} />
-            </div>
-            <span className="uppercase text-[10px] font-black tracking-[0.2em]">Return to Dashboard</span>
+        {/* Header */}
+        <div className="mb-8 flex items-center justify-between">
+          <Link 
+            to="/admin-dashboard" 
+            className="flex items-center gap-2 text-amber-500 hover:text-amber-400 transition-colors"
+          >
+            <ArrowLeft size={20} />
+            <span className="font-bold">Return to Dashboard</span>
           </Link>
-          
-          <div className="flex bg-white/5 p-1 rounded-2xl border border-white/5">
-            <button 
-              onClick={() => setActiveTab('logistics')}
-              className={`px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'logistics' ? 'bg-amber-500 text-black' : 'text-slate-500 hover:text-white'}`}
-            >
-              Logistics ({messages.filter(m => m.category === 'logistics').length})
-            </button>
-            <button 
-              onClick={() => setActiveTab('whisper')}
-              className={`px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'whisper' ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/20' : 'text-slate-500 hover:text-white'}`}
-            >
-              Whispers ({messages.filter(m => m.category === 'whisper').length})
-            </button>
-          </div>
         </div>
 
-        <header className="mb-16">
-          <div className="flex items-center gap-4 mb-2">
-             {activeTab === 'logistics' ? <Truck className="text-amber-500" size={32} /> : <ShieldAlert className="text-purple-500" size={32} />}
-             <h1 className="text-5xl font-black italic uppercase tracking-tighter">
-                {activeTab === 'logistics' ? 'Logistics Command' : 'Whispers Vault'}
-             </h1>
-          </div>
-          <p className="text-slate-500 text-[10px] tracking-[0.4em] font-bold uppercase">
-            {activeTab === 'logistics' ? 'Secure Inbound Transmissions' : 'Encrypted Direct Communications'}
-          </p>
-        </header>
+        {/* Tabs */}
+        <div className="flex gap-4 mb-8 border-b border-white/10 pb-4">
+          <button
+            onClick={() => setActiveTab('logistics')}
+            className={`px-6 py-3 rounded-t-xl font-bold transition-all ${
+              activeTab === 'logistics' 
+                ? 'bg-amber-500 text-black' 
+                : 'bg-white/5 text-white/60 hover:bg-white/10'
+            }`}
+          >
+            Logistics ({logistics.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('whispers')}
+            className={`px-6 py-3 rounded-t-xl font-bold transition-all ${
+              activeTab === 'whispers' 
+                ? 'bg-purple-500 text-black' 
+                : 'bg-white/5 text-white/60 hover:bg-white/10'
+            }`}
+          >
+            Whispers ({whispers.length})
+          </button>
+        </div>
 
-        <div className="grid gap-6">
-          {filteredMessages.map((msg) => (
-            <div key={msg._id} className="bg-gradient-to-br from-[#0A0A0A] to-[#050505] border border-white/5 rounded-[2.5rem] p-8 hover:border-amber-500/30 transition-all group relative overflow-hidden">
-              
-              {msg.status === 'replied' && (
-                <div className="absolute top-6 right-6 bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider flex items-center gap-2">
-                  <CheckCircle size={12} /> Replied
+        {/* Logistics Tab */}
+        {activeTab === 'logistics' && (
+          <div className="space-y-6">
+            <div className="bg-zinc-900/50 border border-white/10 rounded-2xl p-6">
+              <h2 className="text-2xl font-black mb-4 flex items-center gap-3">
+                <Package className="text-amber-500" size={28} />
+                Logistics Command
+              </h2>
+              <p className="text-zinc-400 text-sm mb-6">Secure Inbound Transmissions</p>
+
+              <div className="space-y-4">
+                <textarea
+                  value={newMessage}
+                  onChange={(e) => setNewMessage(e.target.value)}
+                  placeholder="Type logistics message..."
+                  className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white placeholder:text-zinc-600 focus:outline-none focus:border-amber-500 h-32 resize-none"
+                />
+                <button
+                  onClick={handleSendMessage}
+                  disabled={sending || !newMessage.trim()}
+                  className="w-full bg-amber-500 text-black py-4 rounded-xl font-black uppercase tracking-widest hover:bg-amber-400 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
+                >
+                  {sending ? <Loader2 className="animate-spin" size={20} /> : <Send size={20} />}
+                  {sending ? 'Transmitting...' : 'Send Message'}
+                </button>
+              </div>
+            </div>
+
+            {/* Messages List */}
+            <div className="space-y-4">
+              {loading ? (
+                <div className="text-center py-20">
+                  <Loader2 className="animate-spin text-amber-500 mx-auto mb-4" size={48} />
+                  <p className="text-zinc-500">Loading messages...</p>
                 </div>
-              )}
-
-              <div className="flex flex-wrap justify-between items-start gap-6 relative z-10">
-                <div className="flex gap-6">
-                  <div className={`w-16 h-16 rounded-3xl flex items-center justify-center border shadow-inner ${activeTab === 'logistics' ? 'bg-amber-500/10 text-amber-500 border-amber-500/20' : 'bg-purple-500/10 text-purple-500 border-purple-500/20'}`}>
-                    {activeTab === 'logistics' ? <Package size={24} /> : <MessageSquare size={24} />}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-3 mb-2">
-                      <span className={`text-[9px] font-black px-2 py-1 rounded uppercase tracking-widest border ${activeTab === 'logistics' ? 'bg-amber-500/10 text-amber-500 border-amber-500/20' : 'bg-purple-500/10 text-purple-500 border-purple-500/20'}`}>
-                        {activeTab === 'logistics' ? 'Manifest Inquiry' : 'Direct Whisper'}
-                      </span>
-                      <h3 className="font-black text-xl text-white tracking-tight">{msg.subject}</h3>
+              ) : logistics.length > 0 ? (
+                logistics.map((msg) => (
+                  <div key={msg._id} className="bg-zinc-900/50 border border-white/10 rounded-2xl p-6 hover:border-amber-500/30 transition-all">
+                    <div className="flex justify-between items-start mb-3">
+                      <div>
+                        <p className="font-bold text-lg">{msg.name || 'Admin'}</p>
+                        <p className="text-xs text-zinc-500">{new Date(msg.createdAt).toLocaleString()}</p>
+                      </div>
+                      <button
+                        onClick={() => handleDelete(msg._id)}
+                        className="p-2 bg-red-500/10 text-red-400 rounded-lg hover:bg-red-500 hover:text-white transition-all"
+                      >
+                        <Trash2 size={16} />
+                      </button>
                     </div>
-                    <p className="text-slate-500 text-xs flex items-center gap-2 font-bold">
-                      <Clock size={14} className="text-amber-500/50" /> {new Date(msg.createdAt).toLocaleString()}
-                    </p>
+                    <p className="text-white">{msg.message}</p>
+                    {msg.refId && (
+                      <p className="text-xs text-amber-500 mt-2">REF: {msg.refId}</p>
+                    )}
                   </div>
-                </div>
-                
-                <div className="flex gap-3">
-                  <button onClick={() => deleteInquiry(msg._id)} className="p-4 bg-red-500/10 text-red-500 rounded-2xl hover:bg-red-500 hover:text-white transition-all shadow-lg">
-                    <Trash2 size={20} />
-                  </button>
-                  <a href={`mailto:${msg.email}`} className={`px-8 py-4 rounded-2xl text-black hover:bg-white transition-all flex items-center gap-3 text-xs font-black uppercase tracking-[0.2em] shadow-lg ${activeTab === 'logistics' ? 'bg-amber-500 shadow-amber-500/20' : 'bg-purple-600 text-white shadow-purple-600/20'}`}>
-                    Email <ExternalLink size={14} />
-                  </a>
-                </div>
-              </div>
-
-              <div className="mt-8 p-6 bg-white/[0.03] rounded-3xl border border-white/5">
-                <p className="text-slate-300 text-sm leading-relaxed italic">"{msg.message}"</p>
-              </div>
-
-              {replyingTo === msg._id ? (
-                <div className="mt-6 p-6 bg-white/[0.05] rounded-3xl border border-white/10">
-                  <label className="block text-xs font-black uppercase tracking-wider text-amber-500 mb-3">
-                    Compose Reply
-                  </label>
-                  <textarea
-                    value={replyText}
-                    onChange={(e) => setReplyText(e.target.value)}
-                    placeholder="Type your reply here..."
-                    className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white placeholder-slate-600 focus:outline-none focus:border-amber-500 transition-all min-h-[120px]"
-                  />
-                  <div className="flex gap-3 mt-4">
-                    <button
-                      onClick={() => handleReply(msg._id)}
-                      disabled={sending || !replyText.trim()}
-                      className="px-6 py-3 bg-amber-500 text-black rounded-xl font-black text-xs uppercase tracking-wider hover:bg-amber-400 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-                    >
-                      {sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-                      {sending ? 'Sending...' : 'Send Reply'}
-                    </button>
-                    <button
-                      onClick={() => {
-                        setReplyingTo(null);
-                        setReplyText('');
-                      }}
-                      className="px-6 py-3 bg-white/5 text-slate-400 rounded-xl font-black text-xs uppercase tracking-wider hover:bg-white/10 transition-all"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </div>
+                ))
               ) : (
-                msg.status !== 'replied' && (
-                  <button
-                    onClick={() => setReplyingTo(msg._id)}
-                    className="mt-6 px-6 py-3 bg-white/5 border border-white/10 text-white rounded-xl font-black text-xs uppercase tracking-wider hover:bg-amber-500 hover:border-amber-500 transition-all flex items-center gap-2"
-                  >
-                    <MessageSquare size={14} /> Reply to Message
-                  </button>
-                )
-              )}
-
-              {msg.status === 'replied' && msg.replyMessage && (
-                <div className="mt-6 p-6 bg-emerald-500/5 rounded-3xl border border-emerald-500/20">
-                  <label className="block text-xs font-black uppercase tracking-wider text-emerald-400 mb-3 flex items-center gap-2">
-                    <CheckCircle size={12} /> Your Reply (Sent {new Date(msg.repliedAt).toLocaleString()})
-                  </label>
-                  <p className="text-slate-300 text-sm leading-relaxed">{msg.replyMessage}</p>
+                <div className="text-center py-20 bg-white/5 rounded-2xl border border-white/10">
+                  <AlertCircle className="mx-auto text-zinc-600 mb-4" size={48} />
+                  <p className="text-zinc-500 text-lg">All manifest logs cleared.</p>
                 </div>
               )}
+            </div>
+          </div>
+        )}
 
-              <div className="mt-6 flex items-center gap-6 border-t border-white/5 pt-6">
-                <div className="flex items-center gap-2">
-                   <div className={`w-2 h-2 rounded-full animate-pulse ${activeTab === 'logistics' ? 'bg-amber-500' : 'bg-purple-500'}`} />
-                   <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">From: {msg.name}</span>
+        {/* Whispers Tab */}
+        {activeTab === 'whispers' && (
+          <div className="space-y-4">
+            {loading ? (
+              <div className="text-center py-20">
+                <Loader2 className="animate-spin text-purple-500 mx-auto mb-4" size={48} />
+                <p className="text-zinc-500">Loading whispers...</p>
+              </div>
+            ) : whispers.length > 0 ? (
+              whispers.map((msg) => (
+                <div key={msg._id} className="bg-purple-900/20 border border-purple-500/20 rounded-2xl p-6 hover:border-purple-500/50 transition-all">
+                  <div className="flex justify-between items-start mb-3">
+                    <div>
+                      <p className="font-bold text-lg">{msg.name}</p>
+                      <p className="text-sm text-zinc-400">{msg.email}</p>
+                      <p className="text-xs text-zinc-500 mt-1">{new Date(msg.createdAt).toLocaleString()}</p>
+                    </div>
+                  </div>
+                  <p className="text-white">{msg.message}</p>
                 </div>
-                <span className="text-slate-700">•</span>
-                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2 lowercase">
-                  <Mail size={12} className="text-slate-600" /> {msg.email}
-                </span>
+              ))
+            ) : (
+              <div className="text-center py-20 bg-white/5 rounded-2xl border border-white/10">
+                <AlertCircle className="mx-auto text-zinc-600 mb-4" size={48} />
+                <p className="text-zinc-500 text-lg">No whispers received yet</p>
               </div>
-            </div>
-          ))}
-
-          {filteredMessages.length === 0 && (
-            <div className="text-center py-32 border-2 border-dashed border-white/5 rounded-[4rem] bg-white/[0.01]">
-              <div className="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-6">
-                <CheckCircle className="text-slate-700" size={32} />
-              </div>
-              <p className="text-slate-500 uppercase tracking-[0.5em] text-[10px] font-black">
-                {activeTab === 'logistics' ? 'All manifest logs cleared.' : 'The Whisper Vault is silent.'}
-              </p>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
-};
-
-export default AdminLogistics;
+}
