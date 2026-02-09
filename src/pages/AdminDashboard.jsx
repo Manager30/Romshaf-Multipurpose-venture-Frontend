@@ -1084,189 +1084,194 @@ const loadTransactions = async () => {
           </>
         )}
 
-        {selectedOrder && (
-          <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-xl p-4"
-            onClick={() => setSelectedOrder(null)}
-          >
-            <div
-              className="bg-gradient-to-br from-slate-900 to-slate-950 border border-cyan-500/30 rounded-[40px] w-full max-w-5xl max-h-[92vh] overflow-y-auto shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="sticky top-0 bg-gradient-to-r from-cyan-700 to-blue-700 p-10 flex justify-between items-center border-b border-cyan-400/20 z-10">
-                <div>
-                  <p className="uppercase tracking-[4px] text-cyan-200 text-xs font-medium">Order Details</p>
-                  <h2 className="text-4xl font-black text-white">Order #{selectedOrder._id?.slice(-6)}</h2>
-                </div>
-                <button onClick={() => setSelectedOrder(null)} className="text-white hover:bg-white/10 p-4 rounded-full transition-colors">
-                  <X size={32} />
-                </button>
+    {selectedOrder && (
+  <div
+    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-xl p-4"
+    onClick={() => setSelectedOrder(null)}
+  >
+    <div
+      className="bg-gradient-to-br from-slate-900 to-slate-950 border border-cyan-500/30 rounded-[40px] w-full max-w-5xl max-h-[92vh] overflow-y-auto shadow-2xl"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <div className="sticky top-0 bg-gradient-to-r from-cyan-700 to-blue-700 p-10 flex justify-between items-center border-b border-cyan-400/20 z-10">
+        <div>
+          <p className="uppercase tracking-[4px] text-cyan-200 text-xs font-medium">Order Details</p>
+          <h2 className="text-4xl font-black text-white">Order #{selectedOrder._id?.slice(-6)}</h2>
+        </div>
+        <button onClick={() => setSelectedOrder(null)} className="text-white hover:bg-white/10 p-4 rounded-full transition-colors">
+          <X size={32} />
+        </button>
+      </div>
+
+      <div className="p-10 space-y-12">
+        <div className="grid md:grid-cols-3 gap-8">
+          <div className="bg-white/5 rounded-3xl p-8 border border-white/5">
+            <p className="uppercase text-xs tracking-widest text-slate-400 mb-3">Customer</p>
+            <p className="font-semibold text-xl">{selectedOrder.customerName}</p>
+            <div className="flex items-center gap-2 mt-4 text-slate-400">
+              <Mail size={18} /> {selectedOrder.customerEmail}
+            </div>
+            {selectedOrder.phone && (
+              <div className="flex items-center gap-2 mt-2 text-slate-400">
+                <Phone size={18} /> {selectedOrder.phone}
               </div>
+            )}
+          </div>
 
-              <div className="p-10 space-y-12">
-                <div className="grid md:grid-cols-3 gap-8">
-                  <div className="bg-white/5 rounded-3xl p-8 border border-white/5">
-                    <p className="uppercase text-xs tracking-widest text-slate-400 mb-3">Customer</p>
-                    <p className="font-semibold text-xl">{selectedOrder.customerName}</p>
-                    <div className="flex items-center gap-2 mt-4 text-slate-400">
-                      <Mail size={18} /> {selectedOrder.customerEmail}
-                    </div>
-                    {selectedOrder.phone && (
-                      <div className="flex items-center gap-2 mt-2 text-slate-400">
-                        <Phone size={18} /> {selectedOrder.phone}
-                      </div>
-                    )}
-                  </div>
+          <div className="bg-white/5 rounded-3xl p-8 border border-white/5">
+            <p className="uppercase text-xs tracking-widest text-slate-400 mb-3">Payment Status</p>
+            <div className={`inline-flex items-center gap-3 px-6 py-4 rounded-3xl ${
+              selectedOrder.paymentStatus === 'Paid' ? 'bg-emerald-900/60 text-emerald-300' : 'bg-amber-900/60 text-amber-300'
+            }`}>
+              {selectedOrder.paymentStatus === 'Paid' ? <CheckCircle size={26} /> : <Clock size={26} />}
+              <span className="font-medium text-lg">{selectedOrder.paymentStatus}</span>
+            </div>
+          </div>
 
-                  <div className="bg-white/5 rounded-3xl p-8 border border-white/5">
-                    <p className="uppercase text-xs tracking-widest text-slate-400 mb-3">Payment Status</p>
-                    <div className={`inline-flex items-center gap-3 px-6 py-4 rounded-3xl ${
-                      selectedOrder.paymentStatus === 'Paid' ? 'bg-emerald-900/60 text-emerald-300' : 'bg-amber-900/60 text-amber-300'
-                    }`}>
-                      {selectedOrder.paymentStatus === 'Paid' ? <CheckCircle size={26} /> : <Clock size={26} />}
-                      <span className="font-medium text-lg">{selectedOrder.paymentStatus}</span>
-                    </div>
-                  </div>
+          <div className="bg-white/5 rounded-3xl p-8 border border-white/5">
+            <p className="uppercase text-xs tracking-widest text-slate-400 mb-3">Order Status</p>
+            <div className="font-medium text-xl flex items-center gap-3 text-emerald-400 capitalize">
+              <Truck size={26} />
+              {selectedOrder.status || 'Processing'}
+            </div>
+          </div>
+        </div>
 
-                  <div className="bg-white/5 rounded-3xl p-8 border border-white/5">
-                    <p className="uppercase text-xs tracking-widest text-slate-400 mb-3">Order Status</p>
-                    <div className="font-medium text-xl flex items-center gap-3 text-emerald-400 capitalize">
-                      <Truck size={26} />
-                      {selectedOrder.status || 'Processing'}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-8">
-                  <div>
-                    <p className="uppercase text-xs tracking-widest text-slate-400 mb-2">Total Amount</p>
-                    <p className="text-6xl font-black text-amber-400">₦{Number(selectedOrder.totalAmount || 0).toLocaleString()}</p>
-                  </div>
-                  <div>
-                    <p className="uppercase text-xs tracking-widest text-slate-400 mb-3">Delivery Address</p>
-                    <div className="flex items-start gap-4">
-                      <MapPin className="text-cyan-400 mt-1" size={26} />
-                      <div>
-                        <p className="leading-relaxed">{selectedOrder.deliveryAddress}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {selectedOrder.items?.length > 0 && (
-                  <div>
-                    <p className="uppercase text-xs tracking-widest text-slate-400 mb-6">Items Ordered</p>
-                    <div className="space-y-4">
-                      {selectedOrder.items.map((item, i) => (
-                        <div key={i} className="flex justify-between bg-white/5 rounded-2xl p-6 border border-white/10 hover:bg-white/10 transition-colors">
-                          <div>
-                            <p className="font-medium">Product ID: {item.productId}</p>
-                            <p className="text-slate-400 text-sm">Quantity: {item.quantity}</p>
-                          </div>
-                          <p className="font-black text-amber-400 text-lg">₦{Number(item.price || 0).toLocaleString()}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <div className="mt-12 pt-8 border-t border-white/10">
-                  <div className="flex items-center gap-3 mb-4">
-                    <Truck className="text-amber-500 w-5 h-5" />
-                    <h4 className="text-amber-500 font-black uppercase tracking-widest text-sm">Logistics Transmission</h4>
-                  </div>
-                  
-                  <p className="text-slate-400 text-xs mb-4 uppercase tracking-widest">Target REF: #{selectedOrder._id}</p>
-
-                  <div className="p-4 bg-white/5 rounded-2xl border border-white/10 focus-within:border-amber-500/50 transition-colors">
-                    <textarea
-                      value={messageText}
-                      onChange={(e) => setMessageText(e.target.value)}
-                      placeholder="Enter manifest details or shipping instructions for logistics agents..."
-                      className="w-full bg-transparent text-white border-none focus:ring-0 resize-none h-24 placeholder:text-slate-600"
-                    />
-                    <button 
-                      onClick={() => handleSendLogisticsMessage(selectedOrder._id)}
-                      disabled={isSending || !messageText.trim()}
-                      className="mt-4 w-full py-4 bg-amber-500 text-black font-black uppercase tracking-tighter rounded-xl hover:bg-amber-400 transition-all disabled:opacity-30 disabled:cursor-not-allowed active:scale-95"
-                    >
-                      {isSending ? 'Transmitting...' : 'Send to Logistics Command'}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="pt-8 border-t border-white/10 flex flex-wrap justify-end gap-4">
-                  <div className="flex items-center gap-3">
-                    <button
-                      disabled={isUpdating}
-                      onClick={async () => {
-                        setIsUpdating(true);
-                        try {
-                          const token = localStorage.getItem('token');
-                          const id = selectedOrder._id || selectedOrder.id;
-                          const res = await axios.put(`http://localhost:5000/api/orders/${id}/status`, 
-                            { status: 'shipped' },
-                            { headers: { Authorization: `Bearer ${token}` } }
-                          );
-                          if (res.data.success) {
-                            setSelectedOrder({ ...selectedOrder, status: 'shipped' });
-                            showToast("Database Updated: Manifest Shipped!");
-                            loadDashboard();
-                          }
-                        } catch (err) {
-                          showToast("Sync Error: Backend Connection Lost", "error");
-                        } finally {
-                          setIsUpdating(false);
-                        }
-                      }}
-                      className={`px-8 py-4 bg-amber-500 text-black rounded-3xl font-bold transition-all active:scale-95 ${
-                        isUpdating ? 'opacity-50 cursor-not-allowed' : 'hover:bg-amber-400'
-                      }`}
-                    >
-                      {isUpdating ? 'Syncing...' : 'Mark as Shipped'}
-                    </button>
-
-                    <button
-                      disabled={isUpdating}
-                      onClick={async () => {
-                        setIsUpdating(true);
-                        try {
-                          const token = localStorage.getItem('token');
-                          const id = selectedOrder._id || selectedOrder.id;
-                          const res = await axios.put(`http://localhost:5000/api/orders/${id}/status`, 
-                            { status: 'delivered' },
-                            { headers: { Authorization: `Bearer ${token}` } }
-                          );
-                          if (res.data.success) {
-                            setSelectedOrder({ ...selectedOrder, status: 'delivered' });
-                            showToast("Database Updated: Manifest Delivered!");
-                            loadDashboard();
-                          }
-                        } catch (err) {
-                          showToast("Sync Error: Server unreachable", "error");
-                        } finally {
-                          setIsUpdating(false);
-                        }
-                      }}
-                      className={`px-8 py-4 bg-emerald-500 text-black rounded-3xl font-bold transition-all active:scale-95 ${
-                        isUpdating ? 'opacity-50 cursor-not-allowed' : 'hover:bg-emerald-400'
-                      }`}
-                    >
-                      {isUpdating ? 'Syncing...' : 'Mark as Delivered'}
-                    </button>
-                  </div>
-
-                  <button
-                    onClick={() => setSelectedOrder(null)}
-                    className="px-12 py-5 bg-slate-800 text-white rounded-3xl font-bold text-lg hover:bg-slate-700 transition-all active:scale-95"
-                  >
-                    Close
-                  </button>
-                </div>
+        <div className="grid md:grid-cols-2 gap-8">
+          <div>
+            <p className="uppercase text-xs tracking-widest text-slate-400 mb-2">Total Amount</p>
+            <p className="text-6xl font-black text-amber-400">₦{Number(selectedOrder.totalAmount || 0).toLocaleString()}</p>
+          </div>
+          <div>
+            <p className="uppercase text-xs tracking-widest text-slate-400 mb-3">Delivery Address</p>
+            <div className="flex items-start gap-4">
+              <MapPin className="text-cyan-400 mt-1" size={26} />
+              <div>
+                <p className="leading-relaxed">{selectedOrder.deliveryAddress}</p>
               </div>
             </div>
           </div>
+        </div>
+
+        {selectedOrder.items?.length > 0 && (
+          <div>
+            <p className="uppercase text-xs tracking-widest text-slate-400 mb-6">Items Ordered</p>
+            <div className="space-y-4">
+              {selectedOrder.items.map((item, i) => (
+                <div key={i} className="flex justify-between bg-white/5 rounded-2xl p-6 border border-white/10 hover:bg-white/10 transition-colors">
+                  <div>
+                    <p className="font-medium">Product ID: {item.productId}</p>
+                    <p className="text-slate-400 text-sm">Quantity: {item.quantity}</p>
+                  </div>
+                  <p className="font-black text-amber-400 text-lg">₦{Number(item.price || 0).toLocaleString()}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         )}
+
+        <div className="mt-12 pt-8 border-t border-white/10">
+          <div className="flex items-center gap-3 mb-4">
+            <Truck className="text-amber-500 w-5 h-5" />
+            <h4 className="text-amber-500 font-black uppercase tracking-widest text-sm">Logistics Transmission</h4>
+          </div>
+          
+          <p className="text-slate-400 text-xs mb-4 uppercase tracking-widest">Target REF: #{selectedOrder._id}</p>
+
+          <div className="p-4 bg-white/5 rounded-2xl border border-white/10 focus-within:border-amber-500/50 transition-colors">
+            <textarea
+              value={messageText}
+              onChange={(e) => setMessageText(e.target.value)}
+              placeholder="Enter manifest details or shipping instructions for logistics agents..."
+              className="w-full bg-transparent text-white border-none focus:ring-0 resize-none h-24 placeholder:text-slate-600"
+            />
+            <button 
+              onClick={() => handleSendLogisticsMessage(selectedOrder._id)}
+              disabled={isSending || !messageText.trim()}
+              className="mt-4 w-full py-4 bg-amber-500 text-black font-black uppercase tracking-tighter rounded-xl hover:bg-amber-400 transition-all disabled:opacity-30 disabled:cursor-not-allowed active:scale-95"
+            >
+              {isSending ? 'Transmitting...' : 'Send to Logistics Command'}
+            </button>
+          </div>
+        </div>
+
+        {/* ✅ FIXED: Order Status Update Buttons */}
+        <div className="pt-8 border-t border-white/10 flex flex-wrap justify-end gap-4">
+          <div className="flex items-center gap-3">
+            <button
+              disabled={isUpdating}
+              onClick={async () => {
+                setIsUpdating(true);
+                try {
+                  const token = localStorage.getItem('token');
+                  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+                  const id = selectedOrder._id || selectedOrder.id;
+                  const res = await axios.put(`${API_URL}/api/orders/${id}/status`, 
+                    { status: 'shipped' },
+                    { headers: { Authorization: `Bearer ${token}` } }
+                  );
+                  if (res.data.success) {
+                    setSelectedOrder({ ...selectedOrder, status: 'shipped' });
+                    showToast("Database Updated: Manifest Shipped!");
+                    loadDashboard();
+                  }
+                } catch (err) {
+                  showToast("Sync Error: Backend Connection Lost", "error");
+                  console.error('Shipped update error:', err);
+                } finally {
+                  setIsUpdating(false);
+                }
+              }}
+              className={`px-8 py-4 bg-amber-500 text-black rounded-3xl font-bold transition-all active:scale-95 ${
+                isUpdating ? 'opacity-50 cursor-not-allowed' : 'hover:bg-amber-400'
+              }`}
+            >
+              {isUpdating ? 'Syncing...' : 'Mark as Shipped'}
+            </button>
+
+            <button
+              disabled={isUpdating}
+              onClick={async () => {
+                setIsUpdating(true);
+                try {
+                  const token = localStorage.getItem('token');
+                  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+                  const id = selectedOrder._id || selectedOrder.id;
+                  const res = await axios.put(`${API_URL}/api/orders/${id}/status`, 
+                    { status: 'delivered' },
+                    { headers: { Authorization: `Bearer ${token}` } }
+                  );
+                  if (res.data.success) {
+                    setSelectedOrder({ ...selectedOrder, status: 'delivered' });
+                    showToast("Database Updated: Manifest Delivered!");
+                    loadDashboard();
+                  }
+                } catch (err) {
+                  showToast("Sync Error: Server unreachable", "error");
+                  console.error('Delivered update error:', err);
+                } finally {
+                  setIsUpdating(false);
+                }
+              }}
+              className={`px-8 py-4 bg-emerald-500 text-black rounded-3xl font-bold transition-all active:scale-95 ${
+                isUpdating ? 'opacity-50 cursor-not-allowed' : 'hover:bg-emerald-400'
+              }`}
+            >
+              {isUpdating ? 'Syncing...' : 'Mark as Delivered'}
+            </button>
+          </div>
+
+          <button
+            onClick={() => setSelectedOrder(null)}
+            className="px-12 py-5 bg-slate-800 text-white rounded-3xl font-bold text-lg hover:bg-slate-700 transition-all active:scale-95"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+)}
 
         {toast.show && (
           <div className="fixed top-10 left-1/2 -translate-x-1/2 z-[200] animate-in fade-in slide-in-from-top-5 duration-300">
