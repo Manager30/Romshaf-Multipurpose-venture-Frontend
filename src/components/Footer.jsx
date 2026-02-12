@@ -55,7 +55,7 @@ export default function Footer() {
             <ul className="space-y-6 text-zinc-400 text-sm">
               <li className="flex items-start gap-3">
                 <MapPin className="text-amber-500 shrink-0" size={18} />
-                <span>DREAM HOTEL $ SUITEs, <br /> Opposite Prevail Filling Station <br /> Yoaco Area <br />Oyo, Nigeria</span>
+                <span>DREAM HOTEL & SUITEs, <br /> Opposite Prevail Filling Station <br /> Yoaco Area <br />Oyo, Nigeria</span>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="text-amber-500 shrink-0" size={18} />
